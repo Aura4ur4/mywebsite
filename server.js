@@ -118,7 +118,51 @@ async function initDatabase() {
         INDEX idx_submission_date (submission_date)
       )
     `);
-    
+
+    // Create employees table 
+    // Create employees table for HRIS
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS employees (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        sail_p_no VARCHAR(10),
+        present_grade VARCHAR(255) NOT NULL,
+        present_grade_date DATE,
+        designation VARCHAR(255) NOT NULL,
+        category VARCHAR(100),
+        employment_status VARCHAR(100),
+        religion VARCHAR(100),
+        qualifications VARCHAR(255),
+        dob DATE,
+        doj DATE,
+        doj_sail DATE,
+        transfer_from VARCHAR(255),
+        relieving_date DATE,
+        pf_no VARCHAR(100),
+        marital_status VARCHAR(50),
+        blood_group VARCHAR(10),
+        father_spouse_name VARCHAR(255),
+        home_town VARCHAR(255),
+        present_address TEXT,
+        permanent_address TEXT,
+        email_id VARCHAR(255),
+        mobile_no VARCHAR(20),
+        e_1 DATE,
+        e_2 DATE,
+        e_3 DATE,
+        e_4 DATE,
+        e_5 DATE,
+        e_6 DATE,
+        e_7 DATE,
+        e_8 DATE,
+        e_9 DATE,
+        submission_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_name (name),
+        INDEX idx_project (present_grade),
+        INDEX idx_submission_date (submission_date)
+    )
+`);
     // Create feedback table
     await connection.query(`
       CREATE TABLE IF NOT EXISTS feedback (
@@ -131,34 +175,31 @@ async function initDatabase() {
         INDEX idx_submission_date (submission_date)
       )
     `);
-    
-    // Create contact form table
+
+    // Create travel_plans table
     await connection.query(`
-      CREATE TABLE IF NOT EXISTS contact_form (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
-        email VARCHAR(255) NOT NULL,
-        subject VARCHAR(255),
-        message TEXT NOT NULL,
-        submission_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        INDEX idx_email (email),
-        INDEX idx_submission_date (submission_date)
-      )
+     CREATE TABLE IF NOT EXISTS travel_plans (
+     id INT AUTO_INCREMENT PRIMARY KEY,
+     name VARCHAR(255) NOT NULL,
+     sail_p_no VARCHAR(100),
+     date_of_travel DATE,
+     departure_location VARCHAR(255) NOT NULL,
+     departure_time TIME NOT NULL,
+     mode_of_travel VARCHAR(100),
+     arrival_date DATE NOT NULL,
+     arrival_time TIME NOT NULL,
+     submission_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+     ip_address VARCHAR(45),
+     notes TEXT,
+     status ENUM('pending', 'verified', 'rejected') DEFAULT 'pending',
+     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+     INDEX idx_sail_p_no (sail_p_no),
+     INDEX idx_submission_date (submission_date),
+     INDEX idx_status (status)
+     )
     `);
     
     // Create registration form table
-    await connection.query(`
-      CREATE TABLE IF NOT EXISTS registration_form (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
-        email VARCHAR(255) NOT NULL,
-        phone VARCHAR(20),
-        event_name VARCHAR(255),
-        submission_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        INDEX idx_email (email),
-        INDEX idx_submission_date (submission_date)
-      )
-    `);
     
     console.log('✅ Database initialized successfully');
   } finally {
@@ -191,20 +232,24 @@ app.get('/forms/document-upload', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'forms', 'document-upload.html'));
 });
 
+// Employee form page
+app.get('/forms/employee', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'forms', 'employee-form.html'));
+});
+
 // Feedback form page
 app.get('/forms/feedback-form', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'forms', 'feedback.html'));
 });
 
-// Contact form page
-app.get('/forms/contact-form', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'forms', 'contact-form.html'));
+// Travel plan form page
+app.get('/forms/travel-plan', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'forms', 'travel-plan.html'));
 });
 
+// Contact form page
+
 // Registration form page
-app.get('/forms/registration-form', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'forms', 'registration-form.html'));
-});
 
 // Admin dashboard page
 app.get('/admin', (req, res) => {
@@ -303,6 +348,578 @@ app.get('/api/document-upload/submissions', async (req, res) => {
 });
 
 // ============================================
+// API ENDPOINTS FOR EMPLOYEES TABLE
+// ============================================
+
+app.post('/api/employee', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const {
+      name, sail_p_no, present_grade, present_grade_date, designation,
+      category, employment_status, religion, qualifications, dob, doj,
+      doj_sail, transfer_from, relieving_date, pf_no, marital_status,
+      blood_group, father_spouse_name, home_town, present_address,
+      permanent_address, email_id, mobile_no, e_1, e_2, e_3, e_4,
+      e_5, e_6, e_7, e_8, e_9
+    } = req.body;
+
+    // Validate required fields
+    if (!name || !present_grade || !designation) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Name, Present Grade, and Designation are required' 
+      });
+    }
+
+    // Get client IP
+    const ipAddress = req.ip || req.connection.remoteAddress;
+
+    // Insert into database
+    const [result] = await connection.query(
+      `INSERT INTO employees (
+        name, sail_p_no, present_grade, present_grade_date, designation,
+        category, employment_status, religion, qualifications, dob, doj,
+        doj_sail, transfer_from, relieving_date, pf_no, marital_status,
+        blood_group, father_spouse_name, home_town, present_address,
+        permanent_address, email_id, mobile_no, e_1, e_2, e_3, e_4,
+        e_5, e_6, e_7, e_8, e_9
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        name, 
+        sail_p_no || null, 
+        present_grade, 
+        present_grade_date || null, 
+        designation,
+        category || null, 
+        employment_status || null, 
+        religion || null, 
+        qualifications || null,
+        dob || null, 
+        doj || null, 
+        doj_sail || null, 
+        transfer_from || null, 
+        relieving_date || null,
+        pf_no || null, 
+        marital_status || null, 
+        blood_group || null, 
+        father_spouse_name || null,
+        home_town || null, 
+        present_address || null, 
+        permanent_address || null, 
+        email_id || null,
+        mobile_no || null, 
+        e_1 || null, 
+        e_2 || null, 
+        e_3 || null, 
+        e_4 || null, 
+        e_5 || null,
+        e_6 || null, 
+        e_7 || null, 
+        e_8 || null, 
+        e_9 || null
+      ]
+    );
+
+    res.json({
+      success: true,
+      message: 'Employee created successfully',
+      employeeId: result.insertId
+    });
+
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error creating employee',
+      error: error.message
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Get all employees
+app.get('/api/employees', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const [rows] = await connection.query(
+      'SELECT * FROM employees ORDER BY submission_date DESC'
+    );
+    
+    res.json({ 
+      success: true, 
+      data: rows 
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error fetching employees'
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Get single employee by ID
+app.get('/api/employee/:id', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const [rows] = await connection.query(
+      'SELECT * FROM employees WHERE id = ?', 
+      [req.params.id]
+    );
+    
+    if (rows.length === 0) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'Employee not found' 
+      });
+    }
+    
+    res.json({
+      success: true,
+      data: rows[0]
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error fetching employee'
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Get employee by SAIL P No
+app.get('/api/employee/sail/:sailPNo', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const [rows] = await connection.query(
+      'SELECT * FROM employees WHERE sail_p_no = ?', 
+      [req.params.sailPNo]
+    );
+    
+    if (rows.length === 0) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'Employee not found' 
+      });
+    }
+    
+    res.json({
+      success: true,
+      data: rows[0]
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error fetching employee'
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Update employee
+app.put('/api/employee/:id', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const {
+      name, sail_p_no, present_grade, present_grade_date, designation,
+      category, employment_status, religion, qualifications, dob, doj,
+      doj_sail, transfer_from, relieving_date, pf_no, marital_status,
+      blood_group, father_spouse_name, home_town, present_address,
+      permanent_address, email_id, mobile_no, e_1, e_2, e_3, e_4,
+      e_5, e_6, e_7, e_8, e_9
+    } = req.body;
+
+    const [result] = await connection.query(
+      `UPDATE employees SET
+        name = ?, sail_p_no = ?, present_grade = ?, present_grade_date = ?,
+        designation = ?, category = ?, employment_status = ?, religion = ?,
+        qualifications = ?, dob = ?, doj = ?, doj_sail = ?, transfer_from = ?,
+        relieving_date = ?, pf_no = ?, marital_status = ?, blood_group = ?,
+        father_spouse_name = ?, home_town = ?, present_address = ?,
+        permanent_address = ?, email_id = ?, mobile_no = ?, e_1 = ?, e_2 = ?,
+        e_3 = ?, e_4 = ?, e_5 = ?, e_6 = ?, e_7 = ?, e_8 = ?, e_9 = ?
+      WHERE id = ?`,
+      [
+        name, sail_p_no, present_grade, present_grade_date, designation,
+        category, employment_status, religion, qualifications, dob, doj,
+        doj_sail, transfer_from, relieving_date, pf_no, marital_status,
+        blood_group, father_spouse_name, home_town, present_address,
+        permanent_address, email_id, mobile_no, e_1, e_2, e_3, e_4,
+        e_5, e_6, e_7, e_8, e_9, req.params.id
+      ]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'Employee not found' 
+      });
+    }
+
+    res.json({ 
+      success: true,
+      message: 'Employee updated successfully' 
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error updating employee',
+      error: error.message
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Delete employee
+app.delete('/api/employee/:id', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const [result] = await connection.query(
+      'DELETE FROM employees WHERE id = ?', 
+      [req.params.id]
+    );
+    
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ 
+        success: false,
+        message: 'Employee not found' 
+      });
+    }
+    
+    res.json({ 
+      success: true,
+      message: 'Employee deleted successfully' 
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error deleting employee',
+      error: error.message
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Get employees by category
+app.get('/api/employees/category/:category', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const [rows] = await connection.query(
+      'SELECT * FROM employees WHERE category = ? ORDER BY submission_date DESC',
+      [req.params.category]
+    );
+    
+    res.json({
+      success: true,
+      data: rows,
+      count: rows.length
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error fetching employees by category'
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Get employees by employment status
+app.get('/api/employees/status/:status', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const [rows] = await connection.query(
+      'SELECT * FROM employees WHERE employment_status = ? ORDER BY submission_date DESC',
+      [req.params.status]
+    );
+    
+    res.json({
+      success: true,
+      data: rows,
+      count: rows.length
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error fetching employees by status'
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Get employee statistics
+app.get('/api/employees/stats', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const [totalCount] = await connection.query(
+      'SELECT COUNT(*) as total FROM employees'
+    );
+    
+    const [categoryStats] = await connection.query(
+      'SELECT category, COUNT(*) as count FROM employees GROUP BY category'
+    );
+    
+    const [statusStats] = await connection.query(
+      'SELECT employment_status, COUNT(*) as count FROM employees GROUP BY employment_status'
+    );
+    
+    const [gradeStats] = await connection.query(
+      'SELECT present_grade, COUNT(*) as count FROM employees GROUP BY present_grade ORDER BY count DESC'
+    );
+
+    res.json({
+      success: true,
+      stats: {
+        total: totalCount[0].total,
+        byCategory: categoryStats,
+        byStatus: statusStats,
+        byGrade: gradeStats
+      }
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error fetching employee statistics'
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// ============================================
+// API ENDPOINTS FOR TRAVEL PLANS
+// ============================================
+
+// Submit travel plan
+app.post('/api/travel-plan/submit', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const { 
+      name, 
+      sailPNo, 
+      dateOfTravel, 
+      departureLocation, 
+      departureTime,
+      modeOfTravel,
+      arrivalDate,
+      arrivalTime
+    } = req.body;
+    
+    // Validate required fields
+    if (!name || !departureLocation || !departureTime || !arrivalDate || !arrivalTime) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Missing required fields' 
+      });
+    }
+    
+    // Get client IP
+    const ipAddress = req.ip || req.connection.remoteAddress;
+    
+    // Insert into database
+    const [result] = await connection.query(
+      `INSERT INTO travel_plans 
+       (name, sail_p_no, date_of_travel, departure_location, 
+        departure_time, mode_of_travel, arrival_date, arrival_time, ip_address) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        name,
+        sailPNo || null,
+        dateOfTravel || null,
+        departureLocation,
+        departureTime,
+        modeOfTravel || null,
+        arrivalDate,
+        arrivalTime,
+        ipAddress
+      ]
+    );
+    
+    res.json({ 
+      success: true, 
+      message: 'Travel plan submitted successfully',
+      submissionId: result.insertId
+    });
+    
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error submitting travel plan',
+      error: error.message 
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Get all travel plan submissions
+app.get('/api/travel-plan/submissions', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const [rows] = await connection.query(
+      'SELECT * FROM travel_plans ORDER BY submission_date DESC'
+    );
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error fetching travel plans' 
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Get travel plan by ID
+app.get('/api/travel-plan/submission/:id', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const [rows] = await connection.query(
+      'SELECT * FROM travel_plans WHERE id = ?',
+      [req.params.id]
+    );
+    
+    if (rows.length === 0) {
+      return res.status(404).json({ 
+        success: false, 
+        message: 'Travel plan not found' 
+      });
+    }
+    
+    res.json({ success: true, data: rows[0] });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error fetching travel plan' 
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Update travel plan status
+app.patch('/api/travel-plan/status/:id', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const { status, notes } = req.body;
+    
+    if (!['pending', 'verified', 'rejected'].includes(status)) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Invalid status value' 
+      });
+    }
+    
+    await connection.query(
+      'UPDATE travel_plans SET status = ?, notes = ? WHERE id = ?',
+      [status, notes || null, req.params.id]
+    );
+    
+    res.json({ 
+      success: true, 
+      message: 'Status updated successfully' 
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error updating status' 
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Delete travel plan
+app.delete('/api/travel-plan/submission/:id', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const [result] = await connection.query(
+      'DELETE FROM travel_plans WHERE id = ?',
+      [req.params.id]
+    );
+    
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ 
+        success: false, 
+        message: 'Travel plan not found' 
+      });
+    }
+    
+    res.json({ 
+      success: true, 
+      message: 'Travel plan deleted successfully' 
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error deleting travel plan' 
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// Search travel plans by SAIL PNo
+app.get('/api/travel-plan/search/:sailPNo', async (req, res) => {
+  const connection = await pool.getConnection();
+  
+  try {
+    const [rows] = await connection.query(
+      'SELECT * FROM travel_plans WHERE sail_p_no LIKE ? ORDER BY submission_date DESC',
+      [`%${req.params.sailPNo}%`]
+    );
+    
+    res.json({ 
+      success: true, 
+      data: rows,
+      count: rows.length 
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Error searching travel plans' 
+    });
+  } finally {
+    connection.release();
+  }
+});
+
+// ============================================
 // API ENDPOINTS FOR FEEDBACK FORM
 // ============================================
 
@@ -365,79 +982,12 @@ app.get('/api/feedback/submissions', async (req, res) => {
 // API ENDPOINTS FOR CONTACT FORM
 // ============================================
 
-app.post('/api/contact/submit', async (req, res) => {
-  const connection = await pool.getConnection();
-  
-  try {
-    const { name, email, subject, message } = req.body;
-    
-    if (!name || !email || !message) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Missing required fields' 
-      });
-    }
-    
-    const [result] = await connection.query(
-      'INSERT INTO contact_form (name, email, subject, message) VALUES (?, ?, ?, ?)',
-      [name, email, subject || null, message]
-    );
-    
-    res.json({ 
-      success: true, 
-      message: 'Contact form submitted successfully',
-      contactId: result.insertId
-    });
-    
-  } catch (error) {
-    console.error('Error:', error);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Error submitting contact form' 
-    });
-  } finally {
-    connection.release();
-  }
-});
 
 // ============================================
 // API ENDPOINTS FOR REGISTRATION FORM
 // ============================================
 
-app.post('/api/registration/submit', async (req, res) => {
-  const connection = await pool.getConnection();
-  
-  try {
-    const { name, email, phone, eventName } = req.body;
-    
-    if (!name || !email) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Missing required fields' 
-      });
-    }
-    
-    const [result] = await connection.query(
-      'INSERT INTO registration_form (name, email, phone, event_name) VALUES (?, ?, ?, ?)',
-      [name, email, phone || null, eventName || null]
-    );
-    
-    res.json({ 
-      success: true, 
-      message: 'Registration submitted successfully',
-      registrationId: result.insertId
-    });
-    
-  } catch (error) {
-    console.error('Error:', error);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Error submitting registration' 
-    });
-  } finally {
-    connection.release();
-  }
-});
+
 
 // ============================================
 // LEGACY API ENDPOINTS (for backward compatibility)
@@ -550,12 +1100,16 @@ app.listen(PORT, () => {
   console.log(`\n📋 Available Pages:`);
   console.log(`   🏠 Landing Page: http://localhost:${PORT}`);
   console.log(`   📄 Document Upload: http://localhost:${PORT}/forms/document-upload`);
+  console.log(`   📝 Employees Details: http://localhost:${PORT}/forms/employee-form`);
+  console.log(`   ✈️ Travel Plans: http://localhost:${PORT}/forms/travel-form`);
   console.log(`   💬 Feedback Form: http://localhost:${PORT}/forms/feedback-form`);
   console.log(`   📧 Contact Form: http://localhost:${PORT}/forms/contact-form`);
   console.log(`   ✍️  Registration Form: http://localhost:${PORT}/forms/registration-form`);
   console.log(`   👨‍💼 Admin Dashboard: http://localhost:${PORT}/admin`);
   console.log(`\n🔗 API Endpoints:`);
   console.log(`   POST /api/document-upload/submit`);
+  console.log(`   POST /api/employee`);
+  console.log(`   POST /api/travel-plan/submit`);
   console.log(`   POST /api/feedback/submit`);
   console.log(`   POST /api/contact/submit`);
   console.log(`   POST /api/registration/submit`);

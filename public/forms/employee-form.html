@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Details (HRIS)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #fff9c4 50%, #ffecb3 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 30px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .form-section {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        label .required {
+            color: #f44336;
+            margin-left: 2px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        input[type="file"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: #fafafa;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2196F3;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #999;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            border: 2px dashed #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background: #fafafa;
+            transition: all 0.3s;
+        }
+
+        .file-upload-wrapper:hover {
+            border-color: #2196F3;
+            background: #f5f9ff;
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+            padding: 0;
+            border: none;
+            background: none;
+        }
+
+        .file-upload-label {
+            color: #666;
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        .file-info {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        .checkbox-group,
+        .radio-group {
+            margin-top: 10px;
+        }
+
+        .checkbox-item,
+        .radio-item {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-item input[type="checkbox"],
+        .radio-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            cursor: pointer;
+            accent-color: #2196F3;
+        }
+
+        .checkbox-item label,
+        .radio-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+        }
+
+        .btn-submit:disabled {
+            background: #bdbdbd;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-clear {
+            background: white;
+            color: #2196F3;
+            border: 2px solid #2196F3;
+        }
+
+        .btn-clear:hover {
+            background: #f5f9ff;
+        }
+
+        .message {
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            display: none;
+            font-size: 14px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+        }
+
+        .message.error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin: 0;
+                border-radius: 0;
+            }
+
+            body {
+                padding: 0;
+            }
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #e0e0e0, transparent);
+            margin: 35px 0;
+        }
+
+        .section-header {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1976D2;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">☁️</div>
+            <h1>Employee Details</h1>
+        </div>
+
+        <div class="form-section">
+            <div id="message" class="message"></div>
+
+            <form id="employeeForm">
+                <!-- Basic Information -->
+                <div class="form-group">
+                    <label for="name">Name <span class="required">*</span></label>
+                    <input type="text" id="name" name="name" required placeholder="Your answer">
+                </div>
+
+                <div class="form-group">
+                    <label for="sail_p_no">SAIL P.No.</label>
+                    <input type="text" id="sail_p_no" name="sail_p_no" placeholder="Your answer">
+                </div>
+
+                <div class="form-group">
+                    <label for="present_grade">Present Grade<span class="required">*</span></label>
+                    <input type="text" id="present_grade" name="present_grade" required placeholder="Your answer">
+                </div>
+
+                <div class="form-group">
+                    <label for="present_grade_date">Present Grade Date<span class="required">*</span></label>
+                    <input type="text" id="present_grade_date" name="present_grade_date" placeholder="Your answer">
+                </div>
+                
+
+                <div class="form-group">
+                    <label for="designation">Designation<span class="required">*</span></label>
+                    <input type="text" id="designation" name="designation" placeholder="Your answer">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category<span class="required">*</span></label>
+                    <select id="category" name="category" required>
+                        <option value="">Select Category</option>
+                        <option value="SC">SC</option>
+                        <option value="ST">ST</option>
+                        <option value="OBC">OBC</option>
+                        <option value="GENERAL">GENERAL</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="employment_status">Employment Status<span class="required">*</span></label>
+                    <select id="employment_status" name="employment_status" required>
+                        <option value="">Select Employment Status</option>
+                        <option value="MT(T)">MT(T)</option>
+                        <option value="MT(A)">MT(A)</option>
+                        <option value="LATERAL">LATERAL</option>
+                        <option value="COMPASSIONATE">COMPASSIONATE</option>
+                        <option value="JO_ROUTE">JO ROUTE</option>
+                        <option value="CAMPUS_RECRUITMENT">CAMPUS RECRUITMENT</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="religion">Religion</label>
+                    <input type="text" id="religion" name="religion" placeholder="Your answer">
+                </div>
+
+                <div class="form-group">
+                    <label for="qualifications">Qualifications</label>
+                    <input type="text" id="qualifications" name="qualifications" placeholder="Your answer">
+                </div>
+
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input type="date" id="dob" name="dob">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doj">Date of Joining BSP</label>
+                        <input type="date" id="doj" name="doj">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="doj_sail">Date of Joining SAIL</label>
+                    <input type="date" id="doj_sail" name="doj_sail">
+                </div>
+
+                <div class="form-group">
+                    <label for="transfer_from">Transferred From</label>
+                    <input type="text" id="transfer_from" name="transfer_from" placeholder="Your answer">
+                </div>
+
+                <div class="form-group">
+                    <label for="relieving_date">Relieving Date (as per order)</label>
+                    <input type="date" id="relieving_date" name="relieving_date">
+                </div>
+
+                <div class="form-group">
+                    <label for="pf_no">PF NO./UAN/EPF NO.HOLDER</label>
+                    <input type="text" id="pf_no" name="pf_no" placeholder="Your answer">
+                </div>
+
+                <div class="form-group">
+                    <label for="matrial_status">Marital Status<span class="required">*</span></label>
+                    <select id="matrial_status" name="matrial_status" required>
+                        <option value="">Select Status</option>
+                        <option value="MARRIED">MARRIED</option>
+                        <option value="UNMARRIED">UNMARRIED</option>
+                        <option value="OTHERS">OTHERS</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="blood_group">BLOOD GROUP</label>
+                    <input type="text" id="blood_group" name="blood_group" placeholder="Your answer">
+                </div>
+
+                <div class="form-group">
+                    <label for="father_spouse_name">Father's/Spouse's NAME</label>
+                    <input type="text" id="father_spouse_name" name="father_spouse_name" placeholder="Your answer">
+                </div>
+
+                <div class="form-group">
+                    <label for="home_town">Home Town</label>
+                    <input type="text" id="home_town" name="home_town" placeholder="Your answer">
+                </div>
+
+                <div class="form-group">
+                    <label for="present_address">Present Address</label>
+                    <textarea id="present_address" name="present_address" placeholder="Your answer"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="permanent_address">Permanent Address</label>
+                    <textarea id="permanent_address" name="permanent_address" placeholder="Your answer"></textarea>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="email_id">Email-ID</label>
+                        <input type="email" id="email_id" name="email_id" placeholder="Your answer">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mobile_no">Mobile NO.</label>
+                        <input type="text" id="mobile_no" name="mobile_no" placeholder="Your answer">
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+                <div class="section-header">Promotion Dates</div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="e_1">E1</label>
+                        <input type="date" id="e_1" name="e_1">
+                    </div>
+                    <div class="form-group">
+                        <label for="e_2">E2</label>
+                        <input type="date" id="e_2" name="e_2">
+                    </div>
+                    <div class="form-group">
+                        <label for="e_3">E3</label>
+                        <input type="date" id="e_3" name="e_3">
+                    </div>
+                    <div class="form-group">
+                        <label for="e_4">E4</label>
+                        <input type="date" id="e_4" name="e_4">
+                    </div>
+                    <div class="form-group">
+                        <label for="e_5">E5</label>
+                        <input type="date" id="e_5" name="e_5">
+                    </div>
+                    <div class="form-group">
+                        <label for="e_6">E6</label>
+                        <input type="date" id="e_6" name="e_6">
+                    </div>
+                    <div class="form-group">
+                        <label for="e_7">E7</label>
+                        <input type="date" id="e_7" name="e_7">
+                    </div>
+                    <div class="form-group">
+                        <label for="e_8">E8</label>
+                        <input type="date" id="e_8" name="e_8">
+                    </div>
+                    <div class="form-group">
+                        <label for="e_9">E9</label>
+                        <input type="date" id="e_9" name="e_9">
+                    </div>
+                </div>    
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-submit" id="submitBtn">Submit</button>
+                    <button type="button" class="btn btn-clear" id="clearBtn">Clear form</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('employeeForm');
+        const messageDiv = document.getElementById('message');
+        const submitBtn = document.getElementById('submitBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            const formData = new FormData(form);
+            const data = {};
+
+            // Handle regular inputs
+            for (let [key, value] of formData.entries()) {
+                if (key === 'category' || key === 'employment_status') {
+                    if (!data[key]) {
+                        data[key] = [];
+                    }
+                    data[key].push(value);
+                } else {
+                    data[key] = value;
+                }
+            }
+
+            // Convert arrays to comma-separated strings
+            if (data.category) {
+                data.category = data.category.join(', ');
+            }
+            if (data.employment_status) {
+                data.employment_status = data.employment_status.join(', ');
+            }
+
+            try {
+                const response = await fetch('/api/employee', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage('Employee details submitted successfully! ✓', 'success');
+                    form.reset();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    showMessage(result.error || 'Failed to submit form', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error. Please try again.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit';
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear all form data?')) {
+                form.reset();
+                showMessage('Form cleared successfully', 'success');
+            }
+        });
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

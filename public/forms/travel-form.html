@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Plan for Employee Transfer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f0e8 0%, #d4e4d4 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+            padding: 50px 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .cloud-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 400;
+            margin: 0;
+        }
+
+        .form-content {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #202124;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .required {
+            color: #d93025;
+            margin-left: 2px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #202124;
+            background: white;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        input[type="text"]::placeholder {
+            color: #80868b;
+        }
+
+        input[type="text"]:hover,
+        input[type="date"]:hover,
+        input[type="time"]:hover,
+        select:hover {
+            border-color: #202124;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        input[type="time"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #4A90E2;
+            box-shadow: 0 0 0 2px rgba(74,144,226,0.1);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: #5f6368;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 36px;
+        }
+
+        .submit-btn,
+        .clear-btn {
+            flex: 1;
+            padding: 13px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .submit-btn {
+            background: #1a73e8;
+            color: white;
+        }
+
+        .submit-btn:hover {
+            background: #1557b0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .submit-btn:disabled {
+            background: #dadce0;
+            color: #80868b;
+            cursor: not-allowed;
+        }
+
+        .clear-btn {
+            background: white;
+            color: #1a73e8;
+            border: 1px solid #dadce0;
+        }
+
+        .clear-btn:hover {
+            background: #f8f9fa;
+            border-color: #1a73e8;
+        }
+
+        .message {
+            padding: 14px 16px;
+            border-radius: 4px;
+            margin-bottom: 24px;
+            display: none;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.success {
+            background: #e6f4ea;
+            color: #137333;
+            border: 1px solid #ceead6;
+        }
+
+        .message.error {
+            background: #fce8e6;
+            color: #c5221f;
+            border: 1px solid #f4c7c3;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            .form-content {
+                padding: 30px 20px;
+            }
+
+            .header {
+                padding: 40px 20px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icons">
+                <div class="icon">✈️ 🚂 🗺️</div>
+            </div>
+            <h1>Travel Plan for Employee Transfer</h1>
+        </div>
+        
+        <div class="form-content">
+            <div id="message" class="message"></div>
+
+            <form id="travelForm">
+                <div class="form-group">
+                    <label for="name">Name <span class="required">*</span></label>
+                    <input type="text" id="name" name="name" placeholder="Your answer" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="sailPNo">SAIL PNo.</label>
+                    <input type="text" id="sailPNo" name="sailPNo" placeholder="Your answer">
+                </div>
+
+                <div class="form-group">
+                    <label for="dateOfTravel">Date of Travel</label>
+                    <input type="date" id="dateOfTravel" name="dateOfTravel">
+                </div>
+
+                <div class="form-group">
+                    <label for="departureLocation">Departure Location <span class="required">*</span></label>
+                    <input type="text" id="departureLocation" name="departureLocation" placeholder="Your answer" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="departureTime">Departure Time <span class="required">*</span></label>
+                    <input type="time" id="departureTime" name="departureTime" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="modeOfTravel">Mode of Travel</label>
+                    <select id="modeOfTravel" name="modeOfTravel">
+                        <option value="">Select mode of travel</option>
+                        <option value="Flight">Flight</option>
+                        <option value="Train">Train</option>
+                        <option value="Bus">Bus</option>
+                        <option value="Car">Car</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="arrivalDate">Expected Date of Arrival <span class="required">*</span></label>
+                    <input type="date" id="arrivalDate" name="arrivalDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="arrivalTime">Expected Time of Arrival <span class="required">*</span></label>
+                    <input type="time" id="arrivalTime" name="arrivalTime" required>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="submit-btn" id="submitBtn">Submit</button>
+                    <button type="button" class="clear-btn" id="clearBtn">Clear form</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('travelForm');
+        const messageDiv = document.getElementById('message');
+        const submitBtn = document.getElementById('submitBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type} show`;
+            setTimeout(() => {
+                messageDiv.className = 'message';
+            }, 5000);
+            
+            // Scroll to message
+            messageDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear the form?')) {
+                form.reset();
+                messageDiv.className = 'message';
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                name: document.getElementById('name').value.trim(),
+                sailPNo: document.getElementById('sailPNo').value.trim() || null,
+                dateOfTravel: document.getElementById('dateOfTravel').value || null,
+                departureLocation: document.getElementById('departureLocation').value.trim(),
+                departureTime: document.getElementById('departureTime').value,
+                modeOfTravel: document.getElementById('modeOfTravel').value || null,
+                arrivalDate: document.getElementById('arrivalDate').value,
+                arrivalTime: document.getElementById('arrivalTime').value,
+                ipAddress: null // Will be captured by server
+            };
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            try {
+                const response = await fetch('/api/travel-plan/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('Travel plan submitted successfully!', 'success');
+                    form.reset();
+                } else {
+                    showMessage(result.message || 'Failed to submit travel plan', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error. Please try again.', 'error');
+                console.error('Error:', error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit';
+            }
+        });
+    </script>
+</body>
+</html>

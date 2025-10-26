@@ -33,6 +33,7 @@
             gap: 10px;
             margin-bottom: 20px;
             border-bottom: 2px solid #e0e0e0;
+            overflow-x: auto;
         }
         .tab {
             padding: 12px 24px;
@@ -43,6 +44,7 @@
             color: #666;
             border-bottom: 3px solid transparent;
             transition: all 0.3s;
+            white-space: nowrap;
         }
         .tab.active {
             color: #2196F3;
@@ -90,25 +92,6 @@
             text-align: center;
             padding: 40px;
             color: #666;
-        }
-        .badge {
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 600;
-            display: inline-block;
-        }
-        .badge-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-        .badge-verified {
-            background: #d4edda;
-            color: #155724;
-        }
-        .badge-rejected {
-            background: #f8d7da;
-            color: #721c24;
         }
         .back-link {
             display: inline-block;
@@ -198,7 +181,7 @@
             background: white;
             padding: 30px;
             border-radius: 12px;
-            max-width: 800px;
+            max-width: 900px;
             width: 100%;
             max-height: 90vh;
             overflow-y: auto;
@@ -226,7 +209,7 @@
         }
         .detail-row {
             display: grid;
-            grid-template-columns: 150px 1fr;
+            grid-template-columns: 200px 1fr;
             gap: 15px;
             padding: 12px 0;
             border-bottom: 1px solid #f0f0f0;
@@ -289,14 +272,20 @@
                 <div class="number" id="total-feedback">0</div>
             </div>
             <div class="stat-card">
-                <h3>Pending Reviews</h3>
-                <div class="number" id="pending-reviews">0</div>
+                <h3>Total Employees</h3>
+                <div class="number" id="total-employees">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Travel Plans</h3>
+                <div class="number" id="total-travel">0</div>
             </div>
         </div>
         
         <div class="tabs">
             <button class="tab active" onclick="showTab('documents')">Document Submissions</button>
             <button class="tab" onclick="showTab('feedback')">Feedback</button>
+            <button class="tab" onclick="showTab('employees')">Employee Data</button>
+            <button class="tab" onclick="showTab('travel')">Travel Plans</button>
         </div>
         
         <div id="documents-content" class="content active">
@@ -314,7 +303,6 @@
                             <th>PAN Card</th>
                             <th>Bank Passbook</th>
                             <th>Passport Photo</th>
-                            <th>Status</th>
                             <th>IP Address</th>
                             <th>Date</th>
                             <th>Actions</th>
@@ -343,9 +331,61 @@
                 </table>
             </div>
         </div>
+        
+        <div id="employees-content" class="content">
+            <h2>Employee Data</h2>
+            <div class="loading" id="employees-loading">Loading...</div>
+            <div class="table-container" id="employees-table" style="display:none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>SAIL P.No</th>
+                            <th>Present Grade</th>
+                            <th>Designation</th>
+                            <th>Category</th>
+                            <th>Email</th>
+                            <th>Mobile</th>
+                            <th>DOB</th>
+                            <th>DOJ</th>
+                            <th>Submission Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employees-body"></tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="travel-content" class="content">
+            <h2>Travel Plans</h2>
+            <div class="loading" id="travel-loading">Loading...</div>
+            <div class="table-container" id="travel-table" style="display:none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>SAIL P.No</th>
+                            <th>Travel Date</th>
+                            <th>Departure Location</th>
+                            <th>Departure Time</th>
+                            <th>Mode of Travel</th>
+                            <th>Arrival Date</th>
+                            <th>Arrival Time</th>
+                            <th>Status</th>
+                            <th>IP Address</th>
+                            <th>Submission Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="travel-body"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
-    <!-- Modal for viewing full details -->
     <div id="detailModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -356,18 +396,49 @@
         </div>
     </div>
 
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👤 Employee Details</h2>
+                <button class="close-btn" onclick="closeEmployeeModal()">&times;</button>
+            </div>
+            <div id="employee-modal-body"></div>
+        </div>
+    </div>
+
+    <div id="travelModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✈️ Travel Plan Details</h2>
+                <button class="close-btn" onclick="closeTravelModal()">&times;</button>
+            </div>
+            <div id="travel-modal-body"></div>
+        </div>
+    </div>
+
     <script>
         function showTab(tabName) {
             document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            
             document.getElementById(tabName + '-content').classList.add('active');
             event.target.classList.add('active');
         }
 
         function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+
+        function formatDateTime(dateString) {
+            if (!dateString) return 'N/A';
             const date = new Date(dateString);
             return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+        }
+
+        function formatTime(timeString) {
+            if (!timeString) return 'N/A';
+            return timeString;
         }
 
         function getFileName(filePath) {
@@ -375,78 +446,40 @@
             return filePath.split('/').pop();
         }
 
-
-
         function createFileLink(filePath, label) {
-    if (!filePath) return 'N/A';
-    const fileName = getFileName(filePath);
-    return `<a href="${filePath}" target="_blank" class="file-link" download="${fileName}">📄 ${label}</a>`;
-}
-
+            if (!filePath) return 'N/A';
+            const fileName = getFileName(filePath);
+            return '<a href="' + filePath + '" target="_blank" class="file-link" download="' + fileName + '">📄 ' + label + '</a>';
+        }
 
         function viewDetails(item) {
             const modal = document.getElementById('detailModal');
             const modalBody = document.getElementById('modal-body');
-            
-            modalBody.innerHTML = `
-                <div class="detail-row">
-                    <div class="detail-label">ID:</div>
-                    <div class="detail-value">${item.id}</div>
-                </div>
-                <div class="detail-row">
-                    <div class="detail-label">Name:</div>
-                    <div class="detail-value">${item.name}</div>
-                </div>
-                <div class="detail-row">
-                    <div class="detail-label">SAIL P.No:</div>
-                    <div class="detail-value">${item.sail_p_no || 'Not provided'}</div>
-                </div>
-                <div class="detail-row">
-                    <div class="detail-label">Email:</div>
-                    <div class="detail-value">${item.email || 'Not provided'}</div>
-                </div>
-                <div class="detail-row">
-                    <div class="detail-label">IP Address:</div>
-                    <div class="detail-value">${item.ip_address || 'N/A'}</div>
-                </div>
-                <div class="detail-row">
-                    <div class="detail-label">Status:</div>
-                    <div class="detail-value"><span class="badge badge-${item.status}">${item.status}</span></div>
-                </div>
-                <div class="detail-row">
-                    <div class="detail-label">Submission Date:</div>
-                    <div class="detail-value">${formatDate(item.submission_date)}</div>
-                </div>
-                
-                <h3 style="margin-top: 25px; margin-bottom: 15px; color: #333;">📎 Uploaded Documents</h3>
-                <div class="files-grid">
-                    <div class="file-card">
-                        <div class="file-icon">🆔</div>
-                        <div class="detail-label">Aadhar Card</div>
-                        <div class="file-name">${getFileName(item.aadhar_card_path)}</div>
-                        <a href="${item.aadhar_card_path}" class="download-btn" download target="_blank">Download</a>
-                    </div>
-                    <div class="file-card">
-                        <div class="file-icon">💳</div>
-                        <div class="detail-label">PAN Card</div>
-                        <div class="file-name">${getFileName(item.pan_card_path)}</div>
-                        <a href="${item.pan_card_path}" class="download-btn" download target="_blank">Download</a>
-                    </div>
-                    <div class="file-card">
-                        <div class="file-icon">🏦</div>
-                        <div class="detail-label">Bank Passbook</div>
-                        <div class="file-name">${getFileName(item.bank_passbook_path)}</div>
-                        <a href="${item.bank_passbook_path}" class="download-btn" download target="_blank">Download</a>
-                    </div>
-                    <div class="file-card">
-                        <div class="file-icon">📷</div>
-                        <div class="detail-label">Passport Photo</div>
-                        <div class="file-name">${getFileName(item.passport_photo_path)}</div>
-                        <a href="${item.passport_photo_path}" class="download-btn" download target="_blank">Download</a>
-                    </div>
-                </div>
-            `;
-            
+            modalBody.innerHTML = '<div class="detail-row"><div class="detail-label">ID:</div><div class="detail-value">' + item.id + '</div></div><div class="detail-row"><div class="detail-label">Name:</div><div class="detail-value">' + item.name + '</div></div><div class="detail-row"><div class="detail-label">SAIL P.No:</div><div class="detail-value">' + (item.sail_p_no || 'Not provided') + '</div></div><div class="detail-row"><div class="detail-label">Email:</div><div class="detail-value">' + (item.email || 'Not provided') + '</div></div><div class="detail-row"><div class="detail-label">IP Address:</div><div class="detail-value">' + (item.ip_address || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Submission Date:</div><div class="detail-value">' + formatDateTime(item.submission_date) + '</div></div><h3 style="margin-top: 25px; margin-bottom: 15px; color: #333;">📎 Uploaded Documents</h3><div class="files-grid"><div class="file-card"><div class="file-icon">🆔</div><div class="detail-label">Aadhar Card</div><div class="file-name">' + getFileName(item.aadhar_card_path) + '</div><a href="' + item.aadhar_card_path + '" class="download-btn" download target="_blank">Download</a></div><div class="file-card"><div class="file-icon">💳</div><div class="detail-label">PAN Card</div><div class="file-name">' + getFileName(item.pan_card_path) + '</div><a href="' + item.pan_card_path + '" class="download-btn" download target="_blank">Download</a></div><div class="file-card"><div class="file-icon">🏦</div><div class="detail-label">Bank Passbook</div><div class="file-name">' + getFileName(item.bank_passbook_path) + '</div><a href="' + item.bank_passbook_path + '" class="download-btn" download target="_blank">Download</a></div><div class="file-card"><div class="file-icon">📷</div><div class="detail-label">Passport Photo</div><div class="file-name">' + getFileName(item.passport_photo_path) + '</div><a href="' + item.passport_photo_path + '" class="download-btn" download target="_blank">Download</a></div></div>';
+            modal.classList.add('show');
+        }
+
+        function viewEmployeeDetails(item) {
+            const modal = document.getElementById('employeeModal');
+            const modalBody = document.getElementById('employee-modal-body');
+            modalBody.innerHTML = '<h3 style="color: #333; margin-bottom: 15px;">👤 Personal Information</h3><div class="detail-row"><div class="detail-label">ID:</div><div class="detail-value">' + item.id + '</div></div><div class="detail-row"><div class="detail-label">Name:</div><div class="detail-value">' + item.name + '</div></div><div class="detail-row"><div class="detail-label">SAIL P.No:</div><div class="detail-value">' + (item.sail_p_no || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Date of Birth:</div><div class="detail-value">' + formatDate(item.dob) + '</div></div><div class="detail-row"><div class="detail-label">Blood Group:</div><div class="detail-value">' + (item.blood_group || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Religion:</div><div class="detail-value">' + (item.religion || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Marital Status:</div><div class="detail-value">' + (item.marital_status || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Father/Spouse Name:</div><div class="detail-value">' + (item.father_spouse_name || 'N/A') + '</div></div><h3 style="color: #333; margin: 20px 0 15px 0;">💼 Employment Information</h3><div class="detail-row"><div class="detail-label">Present Grade:</div><div class="detail-value">' + item.present_grade + '</div></div><div class="detail-row"><div class="detail-label">Present Grade Date:</div><div class="detail-value">' + formatDate(item.present_grade_date) + '</div></div><div class="detail-row"><div class="detail-label">Designation:</div><div class="detail-value">' + item.designation + '</div></div><div class="detail-row"><div class="detail-label">Category:</div><div class="detail-value">' + (item.category || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Employment Status:</div><div class="detail-value">' + (item.employment_status || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Qualifications:</div><div class="detail-value">' + (item.qualifications || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Date of Joining:</div><div class="detail-value">' + formatDate(item.doj) + '</div></div><div class="detail-row"><div class="detail-label">DOJ SAIL:</div><div class="detail-value">' + formatDate(item.doj_sail) + '</div></div><div class="detail-row"><div class="detail-label">PF Number:</div><div class="detail-value">' + (item.pf_no || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Transfer From:</div><div class="detail-value">' + (item.transfer_from || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Relieving Date:</div><div class="detail-value">' + formatDate(item.relieving_date) + '</div></div><h3 style="color: #333; margin: 20px 0 15px 0;">📧 Contact Information</h3><div class="detail-row"><div class="detail-label">Email:</div><div class="detail-value">' + (item.email_id || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Mobile:</div><div class="detail-value">' + (item.mobile_no || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Home Town:</div><div class="detail-value">' + (item.home_town || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Present Address:</div><div class="detail-value">' + (item.present_address || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Permanent Address:</div><div class="detail-value">' + (item.permanent_address || 'N/A') + '</div></div><h3 style="color: #333; margin: 20px 0 15px 0;">📅 Promotion Dates</h3><div class="detail-row"><div class="detail-label">E-1:</div><div class="detail-value">' + formatDate(item.e_1) + '</div></div><div class="detail-row"><div class="detail-label">E-2:</div><div class="detail-value">' + formatDate(item.e_2) + '</div></div><div class="detail-row"><div class="detail-label">E-3:</div><div class="detail-value">' + formatDate(item.e_3) + '</div></div><div class="detail-row"><div class="detail-label">E-4:</div><div class="detail-value">' + formatDate(item.e_4) + '</div></div><div class="detail-row"><div class="detail-label">E-5:</div><div class="detail-value">' + formatDate(item.e_5) + '</div></div><div class="detail-row"><div class="detail-label">E-6:</div><div class="detail-value">' + formatDate(item.e_6) + '</div></div><div class="detail-row"><div class="detail-label">E-7:</div><div class="detail-value">' + formatDate(item.e_7) + '</div></div><div class="detail-row"><div class="detail-label">E-8:</div><div class="detail-value">' + formatDate(item.e_8) + '</div></div><div class="detail-row"><div class="detail-label">E-9:</div><div class="detail-value">' + formatDate(item.e_9) + '</div></div><h3 style="color: #333; margin: 20px 0 15px 0;">🕐 System Information</h3><div class="detail-row"><div class="detail-label">Submission Date:</div><div class="detail-value">' + formatDateTime(item.submission_date) + '</div></div><div class="detail-row"><div class="detail-label">Last Updated:</div><div class="detail-value">' + formatDateTime(item.updated_at) + '</div></div>';
+            modal.classList.add('show');
+        }
+
+        function viewTravelDetails(item) {
+            const modal = document.getElementById('travelModal');
+            const modalBody = document.getElementById('travel-modal-body');
+            var statusBadge = '<span style="background:#ff9800; color:white; padding:4px 12px; border-radius:4px; font-size:12px;">⏳ Pending</span>';
+            if (item.status === 'verified') {
+                statusBadge = '<span style="background:#4caf50; color:white; padding:4px 12px; border-radius:4px; font-size:12px;">✓ Verified</span>';
+            } else if (item.status === 'rejected') {
+                statusBadge = '<span style="background:#f44336; color:white; padding:4px 12px; border-radius:4px; font-size:12px;">✗ Rejected</span>';
+            }
+            var notesHtml = '';
+            if (item.notes) {
+                notesHtml = '<div class="detail-row"><div class="detail-label">Notes:</div><div class="detail-value">' + item.notes + '</div></div>';
+            }
+            modalBody.innerHTML = '<h3 style="color: #333; margin-bottom: 15px;">👤 Personal Information</h3><div class="detail-row"><div class="detail-label">ID:</div><div class="detail-value">' + item.id + '</div></div><div class="detail-row"><div class="detail-label">Name:</div><div class="detail-value">' + item.name + '</div></div><div class="detail-row"><div class="detail-label">SAIL P.No:</div><div class="detail-value">' + (item.sail_p_no || 'N/A') + '</div></div><h3 style="color: #333; margin: 20px 0 15px 0;">✈️ Travel Information</h3><div class="detail-row"><div class="detail-label">Date of Travel:</div><div class="detail-value">' + formatDate(item.date_of_travel) + '</div></div><div class="detail-row"><div class="detail-label">Departure Location:</div><div class="detail-value">' + item.departure_location + '</div></div><div class="detail-row"><div class="detail-label">Departure Time:</div><div class="detail-value">' + formatTime(item.departure_time) + '</div></div><div class="detail-row"><div class="detail-label">Mode of Travel:</div><div class="detail-value">' + (item.mode_of_travel || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Arrival Date:</div><div class="detail-value">' + formatDate(item.arrival_date) + '</div></div><div class="detail-row"><div class="detail-label">Arrival Time:</div><div class="detail-value">' + formatTime(item.arrival_time) + '</div></div><div class="detail-row"><div class="detail-label">Status:</div><div class="detail-value">' + statusBadge + '</div></div>' + notesHtml + '<h3 style="color: #333; margin: 20px 0 15px 0;">🕐 System Information</h3><div class="detail-row"><div class="detail-label">IP Address:</div><div class="detail-value">' + (item.ip_address || 'N/A') + '</div></div><div class="detail-row"><div class="detail-label">Submission Date:</div><div class="detail-value">' + formatDateTime(item.submission_date) + '</div></div><div class="detail-row"><div class="detail-label">Last Updated:</div><div class="detail-value">' + formatDateTime(item.updated_at) + '</div></div>';
             modal.classList.add('show');
         }
 
@@ -454,11 +487,19 @@
             document.getElementById('detailModal').classList.remove('show');
         }
 
-        // Close modal when clicking outside
+        function closeEmployeeModal() {
+            document.getElementById('employeeModal').classList.remove('show');
+        }
+
+        function closeTravelModal() {
+            document.getElementById('travelModal').classList.remove('show');
+        }
+
         window.onclick = function(event) {
-            const modal = document.getElementById('detailModal');
-            if (event.target === modal) {
+            if (event.target.classList.contains('modal')) {
                 closeModal();
+                closeEmployeeModal();
+                closeTravelModal();
             }
         }
 
@@ -466,28 +507,18 @@
             try {
                 const response = await fetch('/api/feedback/submissions');
                 const result = await response.json();
-                
                 document.getElementById('feedback-loading').style.display = 'none';
                 document.getElementById('feedback-table').style.display = 'block';
                 document.getElementById('total-feedback').textContent = result.data.length;
-                
                 const tbody = document.getElementById('feedback-body');
                 tbody.innerHTML = '';
-                
                 if (result.data.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#666; padding:40px;">No feedback submissions yet</td></tr>';
                     return;
                 }
-                
                 result.data.forEach(item => {
                     const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${item.id}</td>
-                        <td>${item.name}</td>
-                        <td>${item.email}</td>
-                        <td class="detail-cell">${item.message.substring(0, 100)}${item.message.length > 100 ? '...' : ''}</td>
-                        <td>${formatDate(item.submission_date)}</td>
-                    `;
+                    row.innerHTML = '<td>' + item.id + '</td><td>' + item.name + '</td><td>' + item.email + '</td><td class="detail-cell">' + item.message.substring(0, 100) + (item.message.length > 100 ? '...' : '') + '</td><td>' + formatDateTime(item.submission_date) + '</td>';
                     tbody.appendChild(row);
                 });
             } catch (error) {
@@ -500,38 +531,18 @@
             try {
                 const response = await fetch('/api/document-upload/submissions');
                 const result = await response.json();
-                
                 document.getElementById('documents-loading').style.display = 'none';
                 document.getElementById('documents-table').style.display = 'block';
                 document.getElementById('total-documents').textContent = result.data.length;
-                
-                const pending = result.data.filter(item => item.status === 'pending').length;
-                document.getElementById('pending-reviews').textContent = pending;
-                
                 const tbody = document.getElementById('documents-body');
                 tbody.innerHTML = '';
-                
                 if (result.data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; color:#666; padding:40px;">No document submissions yet</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#666; padding:40px;">No document submissions yet</td></tr>';
                     return;
                 }
-                
                 result.data.forEach(item => {
                     const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${item.id}</td>
-                        <td>${item.name}</td>
-                        <td>${item.sail_p_no || '-'}</td>
-                        <td class="detail-cell">${item.email || '-'}</td>
-                        <td class="file-cell">${createFileLink(item.aadhar_card_path, 'View')}</td>
-                        <td class="file-cell">${createFileLink(item.pan_card_path, 'View')}</td>
-                        <td class="file-cell">${createFileLink(item.bank_passbook_path, 'View')}</td>
-                        <td class="file-cell">${createFileLink(item.passport_photo_path, 'View')}</td>
-                        <td><span class="badge badge-${item.status}">${item.status}</span></td>
-                        <td>${item.ip_address || '-'}</td>
-                        <td>${formatDate(item.submission_date)}</td>
-                        <td><button class="view-btn" onclick='viewDetails(${JSON.stringify(item)})'>Details</button></td>
-                    `;
+                    row.innerHTML = '<td>' + item.id + '</td><td>' + item.name + '</td><td>' + (item.sail_p_no || '-') + '</td><td class="detail-cell">' + (item.email || '-') + '</td><td class="file-cell">' + createFileLink(item.aadhar_card_path, 'View') + '</td><td class="file-cell">' + createFileLink(item.pan_card_path, 'View') + '</td><td class="file-cell">' + createFileLink(item.bank_passbook_path, 'View') + '</td><td class="file-cell">' + createFileLink(item.passport_photo_path, 'View') + '</td><td>' + (item.ip_address || '-') + '</td><td>' + formatDateTime(item.submission_date) + '</td><td><button class="view-btn" onclick=\'viewDetails(' + JSON.stringify(item) + ')\'>Details</button></td>';
                     tbody.appendChild(row);
                 });
             } catch (error) {
@@ -540,14 +551,73 @@
             }
         }
 
-        // Load data on page load
+        async function loadEmployees() {
+            try {
+                const response = await fetch('/api/employees');
+                const result = await response.json();
+                document.getElementById('employees-loading').style.display = 'none';
+                document.getElementById('employees-table').style.display = 'block';
+                document.getElementById('total-employees').textContent = result.data.length;
+                const tbody = document.getElementById('employees-body');
+                tbody.innerHTML = '';
+                if (result.data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; color:#666; padding:40px;">No employee data yet</td></tr>';
+                    return;
+                }
+                result.data.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = '<td>' + item.id + '</td><td>' + item.name + '</td><td>' + (item.sail_p_no || '-') + '</td><td>' + item.present_grade + '</td><td>' + item.designation + '</td><td>' + (item.category || '-') + '</td><td class="detail-cell">' + (item.email_id || '-') + '</td><td>' + (item.mobile_no || '-') + '</td><td>' + formatDate(item.dob) + '</td><td>' + formatDate(item.doj) + '</td><td>' + formatDateTime(item.submission_date) + '</td><td><button class="view-btn" onclick=\'viewEmployeeDetails(' + JSON.stringify(item).replace(/'/g, "&#39;") + ')\'>Details</button></td>';
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('employees-loading').textContent = 'Error loading employee data';
+            }
+        }
+
+        async function loadTravelPlans() {
+            try {
+                const response = await fetch('/api/travel-plan/submissions');
+                const result = await response.json();
+                document.getElementById('travel-loading').style.display = 'none';
+                document.getElementById('travel-table').style.display = 'block';
+                document.getElementById('total-travel').textContent = result.data.length;
+                const tbody = document.getElementById('travel-body');
+                tbody.innerHTML = '';
+                if (result.data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; color:#666; padding:40px;">No travel plans yet</td></tr>';
+                    return;
+                }
+                result.data.forEach(item => {
+                    var statusColor = '#ff9800';
+                    var statusText = 'Pending';
+                    if (item.status === 'verified') {
+                        statusColor = '#4caf50';
+                        statusText = 'Verified';
+                    } else if (item.status === 'rejected') {
+                        statusColor = '#f44336';
+                        statusText = 'Rejected';
+                    }
+                    const row = document.createElement('tr');
+                    row.innerHTML = '<td>' + item.id + '</td><td>' + item.name + '</td><td>' + (item.sail_p_no || '-') + '</td><td>' + formatDate(item.date_of_travel) + '</td><td>' + item.departure_location + '</td><td>' + formatTime(item.departure_time) + '</td><td>' + (item.mode_of_travel || '-') + '</td><td>' + formatDate(item.arrival_date) + '</td><td>' + formatTime(item.arrival_time) + '</td><td><span style="background:' + statusColor + '; color:white; padding:4px 8px; border-radius:4px; font-size:11px;">' + statusText + '</span></td><td>' + (item.ip_address || '-') + '</td><td>' + formatDateTime(item.submission_date) + '</td><td><button class="view-btn" onclick=\'viewTravelDetails(' + JSON.stringify(item).replace(/'/g, "&#39;") + ')\'>Details</button></td>';
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('travel-loading').textContent = 'Error loading travel plans';
+            }
+        }
+
         loadDocuments();
         loadFeedback();
+        loadEmployees();
+        loadTravelPlans();
         
-        // Refresh every 30 seconds
-        setInterval(() => {
+        setInterval(function() {
             loadDocuments();
             loadFeedback();
+            loadEmployees();
+            loadTravelPlans();
         }, 30000);
     </script>
 </body>
